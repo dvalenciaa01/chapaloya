@@ -179,7 +179,7 @@ const Auth = {
     try { tab = new URLSearchParams(window.location.search).get('tab') || ''; } catch (e) { tab = ''; }
     let brand = '';
     // En la consola de Reservalope (reservalope.html o su dirección limpia) el login es el del superadministrador
-    try { brand = /\/(reservalope(\.html)?|admin)\/?$/.test(window.location.pathname) ? '' : (Routes.pathSlug() || localStorage.getItem(this.LOGIN_BRAND_KEY) || ''); } catch (e) { brand = ''; }
+    try { brand = /\/(reservalope(\.html)?|admin|tienda-admin(\.html)?)\/?$/.test(window.location.pathname) ? '' : (Routes.pathSlug() || localStorage.getItem(this.LOGIN_BRAND_KEY) || ''); } catch (e) { brand = ''; }
     if (!/^[a-z0-9-]{1,60}$/.test(brand)) brand = '';
     return Routes.login(brand, { msg: c, tab: tab });
   },

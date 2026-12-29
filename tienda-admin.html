@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel de la tienda</title>
+  <meta name="robots" content="noindex" />
+  <link rel="stylesheet" href="css/fonts/rubro-fitness.css" />
+  <link rel="stylesheet" href="css/pages/tienda.css" />
+</head>
+<body class="adm">
+  <header class="top"><div class="wrap"><span class="wordmark">Panel de la tienda</span>
+    <div><a class="btn" style="color:#fff" href="tienda.html" target="_blank" rel="noopener">Ver tienda</a><a class="btn btn-line" style="color:#fff" href="reservalope.html" id="volver">Consola</a></div></div></header>
+  <main class="wrap" id="main">
+    <div class="tabs" role="tablist" aria-label="Secciones">
+      <button type="button" role="tab" data-tab="resumen">Resumen</button>
+      <button type="button" role="tab" data-tab="pedidos">Pedidos</button>
+      <button type="button" role="tab" data-tab="productos">Productos</button>
+      <button type="button" role="tab" data-tab="ajustes">Ajustes</button>
+    </div>
+    <div id="vista" role="tabpanel" tabindex="-1"><p>Cargando…</p></div>
+  </main>
+  <dialog id="panel" aria-labelledby="panel-t">
+    <div class="panel-h"><h2 id="panel-t"></h2><button type="button" class="cerrar" id="cerrar">Cerrar</button></div>
+    <div id="panel-c"></div>
+  </dialog>
+  <div class="aviso" id="aviso" role="status"></div>
+
+  <script src="js/vendor/supabase.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/core/routes.js"></script>
+  <script src="js/data/db.js"></script>
+  <script src="js/core/auth.js"></script>
+  <script src="js/pages/tienda-admin.js"></script>
+</body>
+</html>

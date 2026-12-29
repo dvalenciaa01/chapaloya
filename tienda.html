@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Chapaloya</title>
+  <meta name="description" content="Tienda en línea con entrega en Trujillo y envíos a todo el Perú." />
+  <!-- Quitar "noindex" cuando la tienda esté abierta de verdad -->
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#1B49A5" />
+  <link rel="stylesheet" href="css/fonts/rubro-fitness.css" />
+  <link rel="stylesheet" href="css/pages/tienda.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+  <header class="top">
+    <div class="wrap">
+      <a class="wordmark" href="#main" data-nombre>Chapaloya</a>
+      <button type="button" class="btn btn-line" id="abrir-carrito" hidden>Carrito <span id="carrito-n">0</span></button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" id="hero" aria-live="polite"><div class="wrap"><p class="estado">Cargando la tienda…</p></div></section>
+    <section class="wrap catalogo" id="catalogo" hidden>
+      <h2>También tenemos</h2>
+      <div class="grid" id="grid"></div>
+    </section>
+    <section class="wrap pasos" id="pasos" hidden>
+      <h2>Cómo te llega</h2>
+      <ol>
+        <li><h3>Haces tu pedido</h3><p>Eliges los productos y dejas tu celular y dirección. No pagas nada en la página.</p></li>
+        <li><h3>Confirmamos por WhatsApp</h3><p>Te decimos el día de entrega y resolvemos tus dudas.</p></li>
+        <li><h3>Pagas y recibes</h3><p>En Trujillo puedes pagar al recibir. A otras ciudades se paga por Yape o Plin antes del envío.</p></li>
+      </ol>
+      <div id="envios"></div>
+    </section>
+  </main>
+
+  <footer class="wrap pie"><span data-nombre>Chapaloya</span><span id="pie-wa"></span></footer>
+
+  <dialog id="panel" aria-labelledby="panel-t">
+    <div class="panel-h"><h2 id="panel-t">Tu pedido</h2><button type="button" class="cerrar" id="cerrar">Cerrar</button></div>
+    <div id="panel-c"></div>
+  </dialog>
+  <noscript><p class="wrap">Activa JavaScript para ver la tienda.</p></noscript>
+
+  <script src="js/config.js"></script>
+  <script src="js/pages/tienda-arte.js"></script>
+  <script src="js/pages/tienda.js"></script>
+</body>
+</html>
