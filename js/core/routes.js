@@ -17,7 +17,7 @@ const Routes = {
   // Primeros tramos que usa el sitio: ningún negocio puede llamarse así
   // (la base de datos también lo impide: migración 13)
   RESERVED: ['admin', 'api', 'assets', 'barberos', 'bot', 'consultar-cita', 'crm', 'css', 'docs', 'galeria', 'index',
-    'ingresar', 'js', 'landing', 'login', 'privacidad', 'reservalope', 'reservar', 'servicios', 'supabase', 'tienda', 'tienda-admin', 'www'],
+    'ingresar', 'js', 'landing', 'login', 'privacidad', 'reservalope', 'reservar', 'servicios', 'supabase', 'tienda', 'tienda-admin', 'tienda-ayuda', 'tienda-reclamos', 'www'],
 
   /* Dirección de una sección de la web según su nombre: "Mi cita" → mi-cita,
      "Galería" → galeria (ver TenantBrand.applyAddress) */

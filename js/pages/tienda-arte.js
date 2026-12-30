@@ -1,5 +1,5 @@
 /* Dibujos de producto para la tienda: se usan mientras el producto no tiene
-   foto (tienda_productos.image_url). Son referenciales, no el modelo exacto. */
+   foto (tienda_productos.fotos). Son referenciales, no el modelo exacto. */
 const TiendaArte = (() => {
   const aspas = (cx, cy, r, n, color) => {
     let s = '';
@@ -17,6 +17,19 @@ const TiendaArte = (() => {
   };
   const svg = (body) => `<svg viewBox="0 0 400 400" aria-hidden="true">${body}</svg>`;
   const D = {
+    mosquitero: () => {
+      let m = '';
+      for (let i = 1; i < 9; i++) m += `<path d="M${52 + i * 33} 268C${70 + i * 29} 120 ${120 + i * 18} 92 200 84"/>`;
+      for (let i = 0; i < 3; i++) m += `<path d="M${58 + i * 9} ${230 - i * 38}Q200 ${250 - i * 44} ${342 - i * 9} ${230 - i * 38}"/>`;
+      return svg(`<rect x="62" y="236" width="276" height="70" rx="14" fill="#7FA6EE"/><rect x="76" y="214" width="92" height="38" rx="16" fill="#fff"/><path d="M150 252h188v40H130c0-24 6-34 20-40z" fill="#F4B62C"/>
+        <path d="M52 296C52 150 110 84 200 84s148 66 148 212z" fill="#fff" fill-opacity=".18"/><g fill="none" stroke="#fff" stroke-width="1.6" opacity=".75">${m}</g>
+        <path d="M52 296C52 150 110 84 200 84s148 66 148 212" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M200 88v204" stroke="#fff" stroke-width="5"/><path d="M46 304h308" stroke="#fff" stroke-width="12" stroke-linecap="round"/><path d="M74 312v26M326 312v26" stroke="#0E2A66" stroke-width="12" stroke-linecap="round"/>`);
+    },
+    raqueta: () => {
+      let m = '';
+      for (let i = -4; i < 5; i++) { const h = Math.sqrt(1 - (i / 5) ** 2); m += `<path d="M${200 + i * 16} ${(136 - 98 * h).toFixed(1)}V${(136 + 98 * h).toFixed(1)}M${(200 - 80 * h).toFixed(1)} ${136 + i * 19.6}H${(200 + 80 * h).toFixed(1)}"/>`; }
+      return svg(`<g transform="rotate(24 200 200)"><ellipse cx="200" cy="136" rx="82" ry="100" fill="#0E2A66"/><g stroke="#7FA6EE" stroke-width="3">${m}</g><ellipse cx="200" cy="136" rx="82" ry="100" fill="none" stroke="#fff" stroke-width="13"/><path d="M186 236h28l8 40h-44z" fill="#fff"/><rect x="180" y="272" width="40" height="104" rx="16" fill="#F4B62C"/><circle cx="200" cy="298" r="8" fill="#C8402F"/></g>`);
+    },
     ventilador: () => svg(`<path d="M182 290h36l6 62h-48z" fill="#fff"/><rect x="118" y="346" width="164" height="30" rx="15" fill="#fff"/><circle cx="256" cy="361" r="6" fill="#C8402F"/>
       <circle cx="200" cy="168" r="140" fill="#0E2A66"/>${aspas(200, 168, 126, 5, '#7FA6EE')}${rejilla(200, 168, 140, 30)}`),
     mano: () => svg(`<rect x="176" y="232" width="48" height="136" rx="22" fill="#fff"/><circle cx="200" cy="300" r="9" fill="#C8402F"/>

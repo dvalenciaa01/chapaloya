@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Libro de Reclamaciones · Chapaloya</title>
+  <meta name="description" content="Libro de Reclamaciones virtual." />
+  <!-- Quitar "noindex" cuando la tienda esté abierta de verdad -->
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <link rel="stylesheet" href="css/fonts/rubro-dental.css" />
+  <link rel="stylesheet" href="css/pages/tienda.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+  <header class="top">
+    <div class="wrap">
+      <a class="wordmark" href="tienda.html" data-nombre>Chapaloya</a>
+      <nav aria-label="Principal"><a href="tienda-ayuda.html#pedido">Seguir mi pedido</a><a href="tienda-ayuda.html">Ayuda</a></nav>
+      
+    </div>
+  </header>
+
+  <main id="main" class="wrap texto" tabindex="-1">
+    <h1>Libro de Reclamaciones</h1>
+    <p id="proveedor">Cargando los datos de la tienda…</p>
+    <div id="hoja">
+      <form id="f-reclamo" class="reclamo" novalidate>
+        <h2>1. Tus datos</h2>
+        <label>Nombre completo<input name="nombre" autocomplete="name" minlength="2" maxlength="120" required></label>
+        <div class="dos"><label>DNI o carné de extranjería<input name="documento" pattern="[A-Za-z0-9\-]{8,15}" maxlength="15" required></label><label>Teléfono<input name="celular" type="tel" autocomplete="tel" maxlength="20" required></label></div>
+        <label>Domicilio<input name="domicilio" autocomplete="street-address" minlength="5" maxlength="200" required></label>
+        <label>Correo electrónico (ahí te responderemos)<input name="correo" type="email" autocomplete="email" maxlength="160" required></label>
+        <label>Padre, madre o apoderado (solo si eres menor de edad)<input name="apoderado" maxlength="120"></label>
+        <h2>2. Lo que compraste</h2>
+        <fieldset><legend>Es un</legend><label class="op"><input type="radio" name="bien" value="PRODUCTO" checked><span>Producto</span></label><label class="op"><input type="radio" name="bien" value="SERVICIO"><span>Servicio</span></label></fieldset>
+        <label>Descripción<input name="descripcion" minlength="2" maxlength="300" required></label>
+        <div class="dos"><label>Monto en soles (opcional)<input name="monto" type="number" min="0" max="9999999" step="0.01" inputmode="decimal"></label><label>Número de pedido (opcional)<input name="pedido" maxlength="20"></label></div>
+        <h2>3. Tu reclamo o queja</h2>
+        <fieldset><legend>Tipo</legend><label class="op"><input type="radio" name="tipo" value="RECLAMO" checked><span>Reclamo</span></label><label class="op"><input type="radio" name="tipo" value="QUEJA"><span>Queja</span></label></fieldset>
+        <p class="nota"><strong>Reclamo:</strong> no estás conforme con el producto o servicio. <strong>Queja:</strong> no estás conforme con la atención.</p>
+        <label>¿Qué pasó?<textarea name="detalle" rows="5" minlength="10" maxlength="3000" required></textarea></label>
+        <label>¿Qué solicitas?<textarea name="solicitud" rows="3" minlength="5" maxlength="1000" required></textarea></label>
+        <label class="chk"><input type="checkbox" name="conforme" required><span>Declaro que los datos son verdaderos y estoy conforme con el contenido de esta hoja.</span></label>
+        <p class="error" role="alert" id="error"></p>
+        <button class="btn btn-sol" type="submit">Enviar hoja de reclamación</button>
+      </form>
+      <p class="nota">Responderemos en un plazo máximo de 15 días hábiles. Presentar un reclamo aquí no te impide acudir a otras vías de solución ni es requisito para denunciar ante el Indecopi.</p>
+    </div>
+  </main>
+  <footer class="pie" id="pie"></footer>
+  <script src="js/config.js"></script>
+  <script src="js/pages/tienda-comun.js"></script>
+  <script src="js/pages/tienda-reclamos.js"></script>
+</body>
+</html>

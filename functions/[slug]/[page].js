@@ -22,7 +22,7 @@ const TTL = 60;                                   // segundos que se recuerda la
 
 // Igual que Routes.RESERVED y Routes.sectionSlug (js/core/routes.js)
 const RESERVED = ['admin', 'api', 'assets', 'barberos', 'bot', 'consultar-cita', 'crm', 'css', 'docs', 'galeria', 'index',
-  'ingresar', 'js', 'landing', 'login', 'privacidad', 'reservalope', 'reservar', 'servicios', 'supabase', 'tienda', 'tienda-admin', 'www'];
+  'ingresar', 'js', 'landing', 'login', 'privacidad', 'reservalope', 'reservar', 'servicios', 'supabase', 'tienda', 'tienda-admin', 'tienda-ayuda', 'tienda-reclamos', 'www'];
 const isSlug = (s) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(s) && s.length >= 2 && s.length <= 40 && !RESERVED.includes(s);
 const sectionSlug = (label) => String(label || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
   .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);

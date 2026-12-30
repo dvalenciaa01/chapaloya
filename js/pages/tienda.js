@@ -6,12 +6,9 @@
    el envío y el stock definitivos los decide la base de datos.
    ========================================================================== */
 (() => {
-  const cfg = window.RESERVALOPE_CONFIG || {};
+  const { esc, soles, rpc, wa, envios, marco, ZONAS } = Tienda;
   const CART = 'CHAPALOYA_CARRITO';
   const $ = (id) => document.getElementById(id);
-  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const soles = (n) => 'S/ ' + Number(n).toFixed(2).replace(/\.00$/, '');
-  const ZONAS = { TRUJILLO: 'Trujillo', LIMA: 'Lima', PROVINCIA: 'Otra ciudad' };
 
   let T = null;             // catálogo
   let cart = {};            // { [producto_id]: cantidad }
@@ -21,19 +18,6 @@
   try { cart = JSON.parse(localStorage.getItem(CART) || '{}') || {}; } catch (e) { cart = {}; }
   const guardar = () => { try { localStorage.setItem(CART, JSON.stringify(cart)); } catch (e) { /* sin almacenamiento */ } };
 
-  async function rpc(fn, body) {
-    const r = await fetch(cfg.supabaseUrl + '/rest/v1/rpc/' + fn, {
-      method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.supabaseKey }, body: JSON.stringify(body || {})
-    });
-    const d = await r.json().catch(() => null);
-    if (!r.ok) {
-      const e = new Error((d && d.message) || '');
-      e.rechazo = !!d && (d.code === '22023' || d.code === 'P0001');   // mensajes escritos para el cliente
-      throw e;
-    }
-    return d;
-  }
-
   const prod = (id) => T.productos.find((p) => p.id === id);
   const maximo = (p) => Math.min(99, p.stock == null ? 99 : p.stock);
   const agotado = (p) => maximo(p) < 1;
@@ -41,7 +25,7 @@
   const subtotal = () => lineas().reduce((s, l) => s + l.p.precio * l.n, 0);
   const tarifa = (z) => T['envio_' + z.toLowerCase()];
   const envio = (z) => (T.envio_gratis_desde != null && subtotal() >= T.envio_gratis_desde ? 0 : tarifa(z));
-  const imagen = (p) => (p.image_url ? `<img src="${esc(p.image_url)}" alt="${esc(p.nombre)}" loading="lazy">` : TiendaArte.svg(p.arte));
+  const imagen = (p) => (p.fotos.length ? `<img src="${esc(p.fotos[0])}" alt="${esc(p.nombre)}" loading="lazy">` : TiendaArte.svg(p.arte));
   const boton = (p) => `<button type="button" class="btn btn-sol" data-add="${esc(p.id)}" ${agotado(p) ? 'disabled' : ''}>${agotado(p) ? 'Agotado' : 'Agregar al carrito'}</button>`;
   const quedan = (p) => (p.stock != null && p.stock > 0 && p.stock <= 5 ? `<p class="quedan">Quedan ${p.stock}</p>` : '');
 
@@ -56,27 +40,48 @@
   function contador() { $('carrito-n').textContent = Object.values(cart).reduce((a, b) => a + b, 0); }
 
   function pintar() {
-    document.querySelectorAll('[data-nombre]').forEach((e) => { e.textContent = T.nombre; });
     document.title = T.nombre + ' · ' + T.titular;
     const [h, ...resto] = T.productos;
     if (!h) return aviso('Estamos preparando los productos', 'Vuelve a visitarnos en unos días.');
-    const gira = !h.image_url && h.arte === 'ventilador';
+    const gira = !h.fotos.length && h.arte === 'ventilador';
     $('hero').innerHTML = `<div class="wrap hero-g">
-      <div class="hero-t"><h1>${esc(T.titular)}</h1><p class="bajada">${esc(T.bajada)}</p>
-        <div class="oferta"><div><h2>${esc(h.nombre)}</h2><p>${esc(h.resumen)}</p>${h.descripcion ? `<p class="desc">${esc(h.descripcion)}</p>` : ''}${quedan(h)}</div>
-        <p class="precio">${soles(h.precio)}</p>${boton(h)}</div></div>
-      <figure class="hero-i" data-vel="1"><div class="arte">${imagen(h)}</div>
-        ${gira ? `<div class="vel" role="group" aria-label="Velocidad del ventilador del dibujo">${[0, 1, 2, 3].map((v) => `<button type="button" data-v="${v}" aria-pressed="${v === 1}">${v}</button>`).join('')}</div>` : ''}
-        ${h.image_url ? '' : '<figcaption>Dibujo referencial</figcaption>'}</figure></div>`;
-    $('grid').innerHTML = resto.map((p) => `<article class="prod"><div class="arte">${imagen(p)}</div>
-      <div class="prod-t"><h3>${esc(p.nombre)}</h3><p>${esc(p.resumen)}</p>${p.descripcion ? `<details><summary>Ver detalle</summary><p>${esc(p.descripcion)}</p></details>` : ''}${quedan(p)}</div>
+      <div class="hero-t"><h1>${esc(T.titular)}</h1><p class="bajada">${esc(T.bajada)}</p></div>
+      <article class="oferta"><figure class="hero-i" data-vel="1"><button type="button" class="arte" data-ver="${esc(h.slug)}" aria-label="Ver detalle: ${esc(h.nombre)}">${imagen(h)}</button>
+          ${gira ? `<div class="vel" role="group" aria-label="Velocidad del ventilador del dibujo">${[0, 1, 2, 3].map((v) => `<button type="button" data-v="${v}" aria-pressed="${v === 1}">${v}</button>`).join('')}</div>` : ''}
+          ${h.fotos.length ? '' : '<figcaption>Dibujo referencial</figcaption>'}</figure>
+        <div class="oferta-t"><h2>${esc(h.nombre)}</h2><p>${esc(h.resumen)}</p>${quedan(h)}<div class="prod-b"><p class="precio">${soles(h.precio)}</p>${boton(h)}</div><button type="button" class="lnk" data-ver="${esc(h.slug)}">Ver detalle y garantía</button></div></article></div>`;
+    $('confia').innerHTML = `<div><h2>Pagas al recibir en Trujillo</h2><p>No adelantas dinero: pagas cuando el pedido llega a tu puerta.</p></div>
+      <div><h2>Si llega fallado, respondemos</h2><p>Cambio, reparación o devolución de tu dinero. <a href="tienda-ayuda.html#cambios">Ver condiciones</a></p></div>
+      <div><h2>Sabes a quién le compras</h2><p>${esc(T.razon_social)}, RUC ${esc(T.ruc)}. <a href="tienda-ayuda.html#seguridad">Cómo comprobarlo</a></p></div>`;
+    $('grid').innerHTML = resto.map((p) => `<article class="prod"><button type="button" class="arte" data-ver="${esc(p.slug)}" aria-label="Ver detalle: ${esc(p.nombre)}">${imagen(p)}</button>
+      <div class="prod-t"><h3>${esc(p.nombre)}</h3><p>${esc(p.resumen)}</p>${quedan(p)}<button type="button" class="lnk" data-ver="${esc(p.slug)}" aria-label="Ver detalle: ${esc(p.nombre)}">Ver detalle</button></div>
       <div class="prod-b"><p class="precio">${soles(p.precio)}</p>${boton(p)}</div></article>`).join('');
     $('catalogo').hidden = !resto.length;
-    $('envios').innerHTML = `<table><caption>Costo de envío</caption><tbody>${Object.keys(ZONAS).map((z) => `<tr><th scope="row">${ZONAS[z]}</th><td>${Number(tarifa(z)) ? soles(tarifa(z)) : 'Gratis'}</td></tr>`).join('')}</tbody></table>
-      ${T.envio_gratis_desde != null ? `<p>Envío gratis desde ${soles(T.envio_gratis_desde)}.</p>` : ''}`;
-    $('pie-wa').innerHTML = `<a href="https://wa.me/51${esc(T.whatsapp)}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>`;
-    $('pasos').hidden = $('abrir-carrito').hidden = false;
+    $('pasos').innerHTML = ['<h3>Haces tu pedido</h3><p>Dejas tu celular y dirección. No pagas nada en la página.</p>', '<h3>Confirmamos por WhatsApp</h3><p>Coordinamos el día de entrega y resolvemos tus dudas.</p>',
+      '<h3>Lo sigues hasta que llega</h3><p>Con tu número de pedido ves en qué estado está.</p>'].map((x) => `<li>${x}</li>`).join('');
+    $('envios').innerHTML = envios(T);
+    const P = [['¿Cómo pago?', 'En Trujillo, al recibir o por Yape o Plin. Para otras ciudades, por Yape o Plin antes del envío. No pedimos datos de tarjeta.'],
+      ['¿Qué pasa si mi producto llega fallado?', 'Escríbenos con tu número de pedido y una foto. Puedes pedir la reparación, el cambio o la devolución de tu dinero, y el envío lo pagamos nosotros.'],
+      T.dias_cambio ? ['¿Puedo cambiarlo si no me convence?', `Sí, dentro de ${T.dias_cambio} ${T.dias_cambio === 1 ? 'día' : 'días'} desde que lo recibes y sin uso. En ese caso el envío corre por tu cuenta.`] : null,
+      ['¿Cómo sé que me escriben ustedes?', `Los pagos solo los coordinamos desde el ${T.whatsapp}. Nunca te pediremos claves ni códigos.`]].filter(Boolean);
+    $('preguntas').innerHTML = P.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('') + `<p>¿Tienes otra duda? <a href="${wa(T)}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>.</p>`;
+    $('resto').hidden = $('abrir-carrito').hidden = false;
     contador();
+  }
+
+  /* ---------------- Ficha: tienda.html#slug abre el producto (sirve para anuncios) ---------------- */
+  function verFicha(slug) {
+    const p = T && T.productos && T.productos.find((x) => x.slug === slug);
+    if (!p) return;
+    const car = p.caracteristicas.split('\n').map((l) => l.trim()).filter(Boolean);
+    $('ficha-c').innerHTML = `<div class="ficha-g"><div><div class="arte" id="foto">${imagen(p)}</div>${p.fotos.length > 1 ? `<div class="minis">${p.fotos.map((f, i) => `<button type="button" data-foto="${esc(f)}" aria-label="Foto ${i + 1} de ${p.fotos.length}" aria-pressed="${!i}"><img src="${esc(f)}" alt=""></button>`).join('')}</div>` : ''}${p.fotos.length ? '' : '<p class="nota">Dibujo referencial</p>'}</div>
+      <div class="ficha-t"><h2 id="ficha-t">${esc(p.nombre)}</h2><p class="precio">${soles(p.precio)}</p><p>${esc(p.resumen)}</p>${quedan(p)}${boton(p)}
+        ${p.descripcion ? `<p class="desc">${esc(p.descripcion)}</p>` : ''}
+        ${car.length ? `<h3>Características</h3><dl class="car">${car.map((l) => { const i = l.indexOf(':'); return i > 0 ? `<div><dt>${esc(l.slice(0, i))}</dt><dd>${esc(l.slice(i + 1).trim())}</dd></div>` : `<div class="una"><dd>${esc(l)}</dd></div>`; }).join('')}</dl>` : ''}
+        <h3>Garantía</h3><p>${p.garantia ? esc(p.garantia) + '. ' : ''}Si llega fallado, puedes pedir cambio, reparación o devolución de tu dinero.</p>
+        <h3>Envío</h3>${envios(T)}<p><a href="${wa(T, 'Hola, tengo una consulta sobre: ' + p.nombre)}" target="_blank" rel="noopener">Preguntar por este producto</a></p></div></div>`;
+    if (!$('ficha').open) $('ficha').showModal();
+    $('ficha').scrollTop = 0;
   }
 
   function aviso(titulo, texto, reintentar) {
@@ -115,7 +120,7 @@
         <dl><div><dt>Productos</dt><dd>${soles(subtotal())}</dd></div><div><dt>Envío</dt><dd>${env ? soles(env) : 'Gratis'}</dd></div><div class="tot"><dt>Total</dt><dd>${soles(subtotal() + Number(env))}</dd></div></dl>
         <p class="error" role="alert" id="error">${esc(error)}</p>
         <button class="btn btn-sol" type="submit" id="enviar">Hacer pedido</button>
-        <p class="nota">Usamos tus datos solo para coordinar y entregar este pedido.</p>
+        <p class="nota">Le compras a ${esc(T.razon_social)}, RUC ${esc(T.ruc)}. Usamos tus datos para entregar y atender este pedido. <a href="tienda-ayuda.html#privacidad" target="_blank">Cómo los cuidamos</a></p>
       </form>`;
   }
 
@@ -141,9 +146,9 @@
       const texto = `Hola, hice el pedido N.° ${r.numero} en ${T.nombre} (${ls.map((l) => l.n + ' × ' + l.p.nombre).join(', ')}). Total: ${soles(r.total)}.`;
       cart = {}; guardar(); contador(); pedidoId = null;
       $('panel-t').textContent = 'Pedido recibido';
-      $('panel-c').innerHTML = `<div class="listo" role="status"><p class="num">N.° ${esc(r.numero)}</p><p>Total: <strong>${soles(r.total)}</strong></p>
+      $('panel-c').innerHTML = `<div class="listo" role="status"><p class="num">N.° ${esc(r.numero)}</p><p>Total: <strong>${soles(r.total)}</strong></p><p>Guarda este número: con él y tu celular puedes <a href="tienda-ayuda.html#pedido">seguir tu pedido</a>.</p>
         <p>${datos.pago === 'YAPE' ? 'Escríbenos para enviarte el número de Yape o Plin y coordinar el envío.' : 'Pagas al recibir. Escríbenos para coordinar la hora de entrega.'}</p>
-        <a class="btn btn-sol" href="https://wa.me/51${esc(T.whatsapp)}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">Confirmar por WhatsApp</a></div>`;
+        <a class="btn btn-sol" href="${wa(T, texto)}" target="_blank" rel="noopener">Confirmar por WhatsApp</a></div>`;
       cargar(true);
     } catch (e) {
       if (e.rechazo) {                         // la base lo rechazó: el pedido no existe; puede haber cambiado stock o precio
@@ -164,15 +169,22 @@
     if (d.add) {
       const p = prod(d.add);
       cart[d.add] = Math.min((cart[d.add] || 0) + 1, maximo(p));
-      pedidoId = null; guardar(); contador(); pintarPanel(); $('panel').showModal();
+      pedidoId = null; guardar(); contador(); pintarPanel(); $('ficha').close(); $('panel').showModal();
     } else if (d.mas || d.menos) {
       leerForm();
       const id = d.mas || d.menos;
       cart[id] = Math.min(cart[id] + (d.mas ? 1 : -1), maximo(prod(id)));
       if (cart[id] < 1) delete cart[id];
       pedidoId = null; guardar(); contador(); pintarPanel();
-      const f = $('panel-c').querySelector(`[data-${d.mas ? 'mas' : 'menos'}="${id}"]:not(:disabled)`) || $('cerrar');
+      const f = $('panel-c').querySelector(`[data-${d.mas ? 'mas' : 'menos'}="${id}"]:not(:disabled)`) || $('panel').querySelector('[data-cerrar]');
       f.focus();
+    } else if (d.ver) {
+      if (location.hash === '#' + d.ver) verFicha(d.ver); else location.hash = d.ver;
+    } else if (d.foto) {
+      $('foto').innerHTML = `<img src="${esc(d.foto)}" alt="">`;
+      b.parentNode.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    } else if ('cerrar' in d) {
+      b.closest('dialog').close();
     } else if (d.v) {
       b.closest('.hero-i').dataset.vel = d.v;
       b.parentNode.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
@@ -187,19 +199,23 @@
   document.addEventListener('input', (ev) => { if (ev.target.closest('#form-pedido')) pedidoId = null; });
   document.addEventListener('submit', (ev) => { if (ev.target.id === 'form-pedido') enviar(ev); });
   $('abrir-carrito').onclick = () => { pintarPanel(); $('panel').showModal(); };
-  $('cerrar').onclick = () => $('panel').close();
+  $('ficha').addEventListener('close', () => { if (location.hash && location.hash !== '#main') history.replaceState(null, '', location.pathname + location.search); });
+  addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== 'main') verFicha(h); else $('ficha').close(); });
   $('panel').addEventListener('close', leerForm);
 
   async function cargar(silencioso) {
     try {
       const d = await rpc('tienda_catalogo');
-      if (!d || !d.activa) {
+      marco(d);
+      if (!d.activa) {
+        $('resto').hidden = $('abrir-carrito').hidden = true;
         if ($('panel').open && silencioso !== true) $('panel').close();
         return aviso('Abrimos pronto', 'Estamos terminando de preparar la tienda. Vuelve a visitarnos en unos días.');
       }
       T = d;
       limpiarCarrito();
       pintar();
+      if (silencioso !== true && location.hash) verFicha(location.hash.slice(1));
     } catch (e) {
       if (silencioso !== true) aviso('No pudimos cargar la tienda', 'Revisa tu conexión e inténtalo de nuevo.', true);
     }

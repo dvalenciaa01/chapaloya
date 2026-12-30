@@ -5,6 +5,11 @@
 --                               WhatsApp de ventas y costos de envío
 --   public.tienda_productos     catálogo (BORRADOR no se ve en la web)
 --   public.tienda_pedidos       pedidos con copia de precio y costo
+--   public.tienda_reclamos      Libro de Reclamaciones: no se edita ni se borra,
+--                               solo se responde (una vez)
+--   public.tienda_consultar_pedido  estado de un pedido (número + celular)
+--   public.tienda_crear_reclamo     funciona aunque la tienda esté cerrada
+--   bucket "tienda"             fotos de los productos
 --   public.tienda_catalogo      lo que lee la web (anon). NUNCA incluye costos
 --   public.tienda_crear_pedido  única forma de crear un pedido: el precio, el
 --                               envío y el stock los decide el servidor
@@ -19,14 +24,24 @@ create table if not exists public.tienda_ajustes (
   id                 boolean primary key default true check (id),
   activa             boolean not null default false,
   nombre             text not null default 'Chapaloya' check (char_length(nombre) between 2 and 40),
-  titular            text not null default 'Ventiladores para el calor de Trujillo' check (char_length(titular) between 2 and 80),
-  bajada             text not null default 'Elige el tuyo, haz tu pedido aquí y coordinamos la entrega por WhatsApp.' check (char_length(bajada) <= 200),
+  titular            text not null default 'Duerme mejor en las noches de calor y zancudos' check (char_length(titular) between 2 and 80),
+  bajada             text not null default 'Haz tu pedido aquí y coordinamos la entrega por WhatsApp. En Trujillo pagas al recibir.' check (char_length(bajada) <= 200),
   whatsapp           text not null default '' check (whatsapp = '' or whatsapp ~ '^9[0-9]{8}$'),
   envio_trujillo     numeric(8,2) not null default 7 check (envio_trujillo >= 0),
   envio_lima         numeric(8,2) not null default 15 check (envio_lima >= 0),
   envio_provincia    numeric(8,2) not null default 15 check (envio_provincia >= 0),
   envio_gratis_desde numeric(8,2) check (envio_gratis_desde > 0),
-  constraint tienda_activa_con_whatsapp check (not activa or whatsapp <> '')
+  entrega_trujillo   text not null default '' check (char_length(entrega_trujillo) <= 60),    -- plazo, ej. "1 a 2 días hábiles"
+  entrega_lima       text not null default '' check (char_length(entrega_lima) <= 60),
+  entrega_provincia  text not null default '' check (char_length(entrega_provincia) <= 60),
+  dias_cambio        integer check (dias_cambio between 1 and 90),                            -- cambio por decisión del cliente (vacío = no se ofrece)
+  razon_social       text not null default '' check (char_length(razon_social) <= 120),
+  ruc                text not null default '' check (ruc = '' or ruc ~ '^(10|15|17|20)[0-9]{9}$'),
+  direccion          text not null default '' check (char_length(direccion) <= 160),
+  correo             text not null default '' check (correo = '' or (char_length(correo) <= 160 and correo ~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$')),
+  horario            text not null default '' check (char_length(horario) <= 80),
+  -- No se vende sin que el cliente sepa a quién le compra y cómo reclamar
+  constraint tienda_activa_completa check (not activa or (whatsapp <> '' and razon_social <> '' and ruc <> '' and direccion <> '' and correo <> ''))
 );
 insert into public.tienda_ajustes (id) values (true) on conflict do nothing;
 
@@ -39,8 +54,11 @@ create table if not exists public.tienda_productos (
   descripcion text not null default '' check (char_length(descripcion) <= 2000),
   precio      numeric(8,2) not null check (precio > 0),
   costo       numeric(8,2) check (costo >= 0),
-  image_url   text not null default '' check (image_url = '' or (image_url ~ '^https://[^[:space:]"<>]+$' and char_length(image_url) <= 500)),
-  arte        text not null default '' check (arte in ('', 'ventilador', 'cuello', 'mano', 'placa')),
+  caracteristicas text not null default '' check (char_length(caracteristicas) <= 1000),        -- una por línea: "Medida: 2 plazas"
+  garantia    text not null default '' check (char_length(garantia) <= 120),
+  fotos       text[] not null default '{}' check (cardinality(fotos) <= 6 and array_position(fotos, null) is null
+                and array_to_string(fotos, ' ') ~ '^(https://[^[:space:]"<>]+( |$))*$' and char_length(array_to_string(fotos, ' ')) <= 3000),
+  arte        text not null default '' check (arte in ('', 'mosquitero', 'raqueta', 'ventilador', 'cuello', 'mano', 'placa')),
   detalle     text not null default '' check (char_length(detalle) <= 80),   -- dato que se pide al comprar (vacío = ninguno)
   stock       integer check (stock >= 0),
   estado      text not null default 'BORRADOR' check (estado in ('BORRADOR', 'PUBLICADO')),
@@ -49,7 +67,7 @@ create table if not exists public.tienda_productos (
 
 create table if not exists public.tienda_pedidos (
   id         uuid primary key,
-  numero     bigint generated always as identity unique,
+  numero     bigint generated always as identity (start with 1001) unique,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   nombre     text not null check (char_length(nombre) between 2 and 80),
@@ -67,10 +85,32 @@ create table if not exists public.tienda_pedidos (
 create index if not exists tienda_pedidos_created_at_idx on public.tienda_pedidos (created_at desc);
 create index if not exists tienda_pedidos_celular_idx on public.tienda_pedidos (celular, created_at desc);
 
+create table if not exists public.tienda_reclamos (
+  id             uuid primary key,
+  numero         bigint generated always as identity unique,
+  created_at     timestamptz not null default now(),
+  tipo           text not null check (tipo in ('RECLAMO', 'QUEJA')),
+  nombre         text not null check (char_length(nombre) between 2 and 120),
+  documento      text not null check (documento ~ '^[A-Za-z0-9-]{8,15}$'),
+  domicilio      text not null check (char_length(domicilio) between 5 and 200),
+  celular        text not null check (celular ~ '^[0-9]{6,15}$'),
+  correo         text not null check (char_length(correo) <= 160 and correo ~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$'),
+  apoderado      text not null default '' check (char_length(apoderado) <= 120),
+  bien           text not null check (bien in ('PRODUCTO', 'SERVICIO')),
+  descripcion    text not null check (char_length(descripcion) between 2 and 300),
+  monto          numeric(10,2) check (monto >= 0),
+  pedido         text not null default '' check (char_length(pedido) <= 20),
+  detalle        text not null check (char_length(detalle) between 10 and 3000),
+  solicitud      text not null check (char_length(solicitud) between 5 and 1000),
+  respuesta      text not null default '' check (char_length(respuesta) <= 3000),
+  respondido_at  timestamptz
+);
+
 -- ---------------- Permisos ----------------
 alter table public.tienda_ajustes enable row level security;
 alter table public.tienda_productos enable row level security;
 alter table public.tienda_pedidos enable row level security;
+alter table public.tienda_reclamos enable row level security;
 
 drop policy if exists tienda_ajustes_super on public.tienda_ajustes;
 create policy tienda_ajustes_super on public.tienda_ajustes for all to authenticated
@@ -82,12 +122,18 @@ drop policy if exists tienda_pedidos_super on public.tienda_pedidos;
 create policy tienda_pedidos_super on public.tienda_pedidos for all to authenticated
   using ((select private.is_superadmin())) with check ((select private.is_superadmin()));
 
-revoke all on public.tienda_ajustes, public.tienda_productos, public.tienda_pedidos from anon, authenticated;
+drop policy if exists tienda_reclamos_super on public.tienda_reclamos;
+create policy tienda_reclamos_super on public.tienda_reclamos for all to authenticated
+  using ((select private.is_superadmin())) with check ((select private.is_superadmin()));
+
+revoke all on public.tienda_ajustes, public.tienda_productos, public.tienda_pedidos, public.tienda_reclamos from anon, authenticated;
 grant select, update on public.tienda_ajustes to authenticated;
 grant select, insert, update, delete on public.tienda_productos to authenticated;
 grant select on public.tienda_pedidos to authenticated;
 grant update (estado, nota) on public.tienda_pedidos to authenticated;   -- importes y datos del pedido no se editan
-grant all on public.tienda_ajustes, public.tienda_productos, public.tienda_pedidos to service_role;
+grant select on public.tienda_reclamos to authenticated;
+grant update (respuesta) on public.tienda_reclamos to authenticated;     -- un reclamo no se edita ni se borra
+grant all on public.tienda_ajustes, public.tienda_productos, public.tienda_pedidos, public.tienda_reclamos to service_role;
 
 -- ---------------- Cambio de estado: al cancelar, el stock vuelve ----------------
 create or replace function private.tienda_pedido_cambio()
@@ -110,23 +156,53 @@ create trigger tienda_pedido_cambio before update on public.tienda_pedidos
   for each row execute function private.tienda_pedido_cambio();
 revoke all on function private.tienda_pedido_cambio() from public;
 
+-- ---------------- Respuesta de un reclamo: una sola vez, con su fecha ----------------
+create or replace function private.tienda_reclamo_respuesta()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  if old.respondido_at is not null then
+    raise exception 'Este reclamo ya fue respondido.' using errcode = '22023';
+  end if;
+  if char_length(btrim(new.respuesta)) < 10 then
+    raise exception 'Escribe la respuesta completa.' using errcode = '22023';
+  end if;
+  new.respondido_at := now();
+  return new;
+end $$;
+drop trigger if exists tienda_reclamo_respuesta on public.tienda_reclamos;
+create trigger tienda_reclamo_respuesta before update on public.tienda_reclamos
+  for each row execute function private.tienda_reclamo_respuesta();
+revoke all on function private.tienda_reclamo_respuesta() from public;
+
+-- ---------------- Fotos de productos (bucket público "tienda") ----------------
+do $do$
+begin
+  if to_regclass('storage.buckets') is not null then
+    insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+    values ('tienda', 'tienda', true, 3145728, array['image/jpeg', 'image/png', 'image/webp'])
+    on conflict (id) do nothing;
+    execute 'drop policy if exists tienda_fotos_insert on storage.objects';
+    execute $p$create policy tienda_fotos_insert on storage.objects for insert to authenticated
+      with check (bucket_id = 'tienda' and (select private.is_superadmin()))$p$;
+  end if;
+end $do$;
+
 -- ---------------- Catálogo público ----------------
 create or replace function public.tienda_catalogo()
 returns jsonb language sql stable security definer set search_path = '' as $$
-  select case when a.activa then jsonb_build_object(
-    'activa', true,
-    'nombre', a.nombre, 'titular', a.titular, 'bajada', a.bajada,
-    'whatsapp', a.whatsapp,
-    'envio_trujillo', a.envio_trujillo,
-    'envio_lima', a.envio_lima,
-    'envio_provincia', a.envio_provincia,
+  select jsonb_build_object(
+    'activa', a.activa, 'nombre', a.nombre, 'razon_social', a.razon_social, 'ruc', a.ruc, 'direccion', a.direccion,
+    'correo', a.correo, 'whatsapp', a.whatsapp, 'horario', a.horario, 'dias_cambio', a.dias_cambio,
+    'envio_trujillo', a.envio_trujillo, 'envio_lima', a.envio_lima, 'envio_provincia', a.envio_provincia,
     'envio_gratis_desde', a.envio_gratis_desde,
+    'entrega_trujillo', a.entrega_trujillo, 'entrega_lima', a.entrega_lima, 'entrega_provincia', a.entrega_provincia)
+  || case when a.activa then jsonb_build_object('titular', a.titular, 'bajada', a.bajada,
     'productos', coalesce((
       select jsonb_agg(jsonb_build_object('id', p.id, 'slug', p.slug, 'nombre', p.nombre, 'resumen', p.resumen,
-        'descripcion', p.descripcion, 'precio', p.precio, 'image_url', p.image_url, 'arte', p.arte, 'detalle', p.detalle, 'stock', p.stock)
-        order by p.orden, p.created_at)
+        'descripcion', p.descripcion, 'caracteristicas', p.caracteristicas, 'garantia', p.garantia, 'precio', p.precio,
+        'fotos', p.fotos, 'arte', p.arte, 'detalle', p.detalle, 'stock', p.stock) order by p.orden, p.created_at)
       from public.tienda_productos p where p.estado = 'PUBLICADO'), '[]'::jsonb))
-  else jsonb_build_object('activa', false, 'nombre', a.nombre) end
+  else '{}'::jsonb end
   from public.tienda_ajustes a
 $$;
 
@@ -231,6 +307,58 @@ begin
   return jsonb_build_object('numero', v_ped.numero, 'subtotal', v_ped.subtotal, 'envio', v_ped.envio, 'total', v_ped.total);
 end $$;
 
+-- ---------------- Seguimiento ----------------
+-- Pide número y celular, y nunca devuelve nombre ni dirección.
+create or replace function public.tienda_consultar_pedido(p_numero text, p_celular text)
+returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('numero', p.numero, 'fecha', p.created_at, 'estado', p.estado, 'actualizado', p.updated_at, 'pago', p.pago, 'total', p.total,
+    'productos', (select jsonb_agg(jsonb_build_object('nombre', i ->> 'nombre', 'cantidad', i -> 'cantidad')) from jsonb_array_elements(p.items) i))
+  from public.tienda_pedidos p
+  where p.numero::text = btrim(p_numero)
+    and p.celular = right(regexp_replace(coalesce(p_celular, ''), '[^0-9]', '', 'g'), 9)
+$$;
+
+-- ---------------- Libro de Reclamaciones ----------------
+-- p_id lo genera el navegador: reintentar no duplica la hoja.
+create or replace function public.tienda_crear_reclamo(p_id uuid, p_datos jsonb)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  r public.tienda_reclamos;
+  d jsonb := coalesce(p_datos, '{}'::jsonb);
+  v_doc text := upper(btrim(coalesce(d ->> 'documento', '')));
+begin
+  if p_id is null then
+    raise exception 'Hoja inválida.' using errcode = '22023';
+  end if;
+  perform pg_advisory_xact_lock(hashtext('tienda_crear_reclamo'));
+  select * into r from public.tienda_reclamos where id = p_id;
+  if found then
+    if r.documento <> v_doc then
+      raise exception 'Hoja inválida.' using errcode = '22023';
+    end if;
+    return jsonb_build_object('numero', r.numero, 'fecha', r.created_at);
+  end if;
+  if (select count(*) from public.tienda_reclamos t where t.documento = v_doc and t.created_at > now() - interval '1 day') >= 10
+     or (select count(*) from public.tienda_reclamos t where t.created_at > now() - interval '1 hour') >= 60 then
+    raise exception 'Recibimos demasiados envíos. Escríbenos por correo o WhatsApp.' using errcode = 'P0001';
+  end if;
+  begin
+    insert into public.tienda_reclamos (id, tipo, nombre, documento, domicilio, celular, correo, apoderado, bien, descripcion, monto, pedido, detalle, solicitud)
+    values (p_id, d ->> 'tipo', btrim(d ->> 'nombre'), v_doc, btrim(d ->> 'domicilio'),
+      regexp_replace(coalesce(d ->> 'celular', ''), '[^0-9]', '', 'g'), lower(btrim(d ->> 'correo')), btrim(coalesce(d ->> 'apoderado', '')),
+      d ->> 'bien', btrim(d ->> 'descripcion'), nullif(btrim(coalesce(d ->> 'monto', '')), '')::numeric, btrim(coalesce(d ->> 'pedido', '')),
+      btrim(d ->> 'detalle'), btrim(d ->> 'solicitud'))
+    returning * into r;
+  exception when check_violation or not_null_violation or invalid_text_representation or numeric_value_out_of_range then
+    raise exception 'Revisa los datos: falta alguno o no es válido.' using errcode = '22023';
+  end;
+  return jsonb_build_object('numero', r.numero, 'fecha', r.created_at);
+end $$;
+
+revoke all on function public.tienda_consultar_pedido(text, text) from public;
+revoke all on function public.tienda_crear_reclamo(uuid, jsonb) from public;
+grant execute on function public.tienda_consultar_pedido(text, text) to anon, authenticated, service_role;
+grant execute on function public.tienda_crear_reclamo(uuid, jsonb) to anon, authenticated, service_role;
 revoke all on function public.tienda_catalogo() from public;
 revoke all on function public.tienda_crear_pedido(uuid, text, text, text, text, text, jsonb) from public;
 grant execute on function public.tienda_catalogo() to anon, authenticated, service_role;
@@ -240,14 +368,18 @@ grant execute on function public.tienda_crear_pedido(uuid, text, text, text, tex
 -- El costo queda vacío a propósito: se llena con la cotización real del proveedor.
 -- Potencia, batería y garantía se agregan cuando se conozca el modelo comprado.
 insert into public.tienda_productos (slug, nombre, resumen, descripcion, precio, arte, detalle, orden) values
+  ('mosquitero-plegable', 'Mosquitero plegable para cama', 'Cubre toda la cama para que duermas sin zancudos encima.',
+   'Se abre sobre la cama y se pliega para guardarlo. Ayuda a protegerte de los zancudos mientras duermes.', 79, 'mosquitero', '', 1),
+  ('raqueta-mata-zancudos', 'Raqueta mata zancudos recargable', 'Para los que ya entraron al cuarto.',
+   'Se recarga y se usa sin insecticida. Mantenla fuera del alcance de los niños.', 25, 'raqueta', '', 2),
   ('ventilador-recargable-12', 'Ventilador recargable de 12"', 'De mesa, con batería: sigue funcionando si se va la luz.',
-   'Úsalo enchufado o con su batería, en el cuarto, el puesto o la oficina.', 129, 'ventilador', '', 1),
+   'Úsalo enchufado o con su batería, en el cuarto, el puesto o la oficina.', 129, 'ventilador', '', 3),
   ('ventilador-de-cuello', 'Ventilador de cuello', 'Aire directo con las manos libres, para trabajar o caminar.',
-   'Se apoya en el cuello y se recarga por USB.', 39.90, 'cuello', '', 2),
+   'Se apoya en el cuello y se recarga por USB.', 39.90, 'cuello', '', 4),
   ('ventilador-de-mano', 'Ventilador de mano', 'Entra en la mochila y se recarga por USB.',
-   'Para el micro, la cola o la universidad.', 29.90, 'mano', '', 3),
+   'Para el micro, la cola o la universidad.', 29.90, 'mano', '', 5),
   ('placa-nfc-negocios', 'Placa NFC + QR para tu negocio', 'Tu cliente acerca el celular y se abre tu página de reseñas, reservas o redes.',
-   'Impresa con el nombre de tu negocio y configurada con tu enlace. Si el celular no tiene NFC, se usa el código QR.', 59, 'placa', 'Nombre de tu negocio y enlace que debe abrir', 4)
+   'Impresa con el nombre de tu negocio y configurada con tu enlace. Si el celular no tiene NFC, se usa el código QR.', 59, 'placa', 'Nombre de tu negocio y enlace que debe abrir', 6)
 on conflict (slug) do nothing;
 
 -- ---------------- Enlaces reservados (igual que Routes.RESERVED) ----------------
@@ -257,5 +389,5 @@ alter table public.tenants
   check (slug <> all (array[
     'admin', 'api', 'assets', 'barberos', 'bot', 'consultar-cita', 'crm', 'css', 'docs', 'galeria', 'index',
     'ingresar', 'js', 'landing', 'login', 'privacidad', 'reservalope', 'reservar', 'servicios', 'supabase',
-    'tienda', 'tienda-admin', 'www'
+    'tienda', 'tienda-admin', 'tienda-ayuda', 'tienda-reclamos', 'www'
   ]::text[]));

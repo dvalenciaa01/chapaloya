@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Ayuda · Chapaloya</title>
+  <meta name="description" content="Seguimiento de pedidos, envíos, cambios, garantía y privacidad." />
+  <!-- Quitar "noindex" cuando la tienda esté abierta de verdad -->
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <link rel="stylesheet" href="css/fonts/rubro-dental.css" />
+  <link rel="stylesheet" href="css/pages/tienda.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+  <header class="top">
+    <div class="wrap">
+      <a class="wordmark" href="tienda.html" data-nombre>Chapaloya</a>
+      <nav aria-label="Principal"><a href="tienda-ayuda.html#pedido">Seguir mi pedido</a><a href="tienda-ayuda.html">Ayuda</a></nav>
+      
+    </div>
+  </header>
+
+  <main id="main" class="wrap texto" tabindex="-1">
+    <h1>¿En qué te ayudamos?</h1>
+    <nav class="indice" aria-label="Contenido"><a href="#pedido">Seguir mi pedido</a><a href="#envios">Envíos y pagos</a><a href="#cambios">Cambios y garantía</a><a href="#seguridad">Compra segura</a><a href="#privacidad">Tus datos</a><a href="#condiciones">Condiciones</a><a href="#contacto">Contacto</a></nav>
+    <section id="pedido"><h2>Seguir mi pedido</h2><p>Escribe el número que te dimos al comprar y el celular que usaste.</p>
+      <form id="f-seguir" class="en-linea" novalidate><label>Número de pedido<input name="numero" inputmode="numeric" maxlength="20" required></label><label>Celular<input name="celular" type="tel" inputmode="tel" autocomplete="tel" required></label><button class="btn btn-sol" type="submit">Ver estado</button></form>
+      <div id="estado-pedido" role="status"></div></section>
+    <div id="info"><p>Cargando…</p></div>
+  </main>
+  <footer class="pie" id="pie"></footer>
+  <script src="js/config.js"></script>
+  <script src="js/pages/tienda-comun.js"></script>
+  <script src="js/pages/tienda-ayuda.js"></script>
+</body>
+</html>

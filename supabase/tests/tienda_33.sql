@@ -31,18 +31,21 @@ insert into auth.users (id, email) values
 insert into public.profiles (id, email, name, role, tenant_id, barber_id, must_change_password) values
   ('00000000-0000-0000-0000-0000000000a1', 'super33@x.pe', 'Super', 'SUPERADMIN', null, null, false);
 
-select qa.ok((select count(*) = 4 and bool_and(estado = 'BORRADOR') from public.tienda_productos), '4 productos en borrador, sin duplicar al repetir');
+select qa.ok((select count(*) = 6 and bool_and(estado = 'BORRADOR') from public.tienda_productos), '6 productos en borrador, sin duplicar al repetir');
 update public.tienda_productos set id = '00000000-0000-0000-0000-00000000b001', costo = 15 where slug = 'placa-nfc-negocios';
 
 set role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', false);
-select qa.ok(public.tienda_catalogo() = '{"activa": false, "nombre": "Chapaloya"}', 'cerrada: el catálogo no muestra nada');
+select qa.ok(public.tienda_catalogo() @> '{"activa": false, "nombre": "Chapaloya"}' and not public.tienda_catalogo() ? 'productos', 'cerrada: el catálogo no muestra nada');
 select qa.ok(qa.err($$select qa.pedir(gen_random_uuid(), '1')$$) like 'La tienda está cerrada%', 'cerrada: no acepta pedidos');
 select qa.ok(qa.err($$select * from public.tienda_productos$$) like '%permission denied%', 'anon no lee productos (costos)');
 select qa.ok(qa.err($$select * from public.tienda_pedidos$$) like '%permission denied%', 'anon no lee pedidos');
 reset role;
 
-select qa.ok(qa.err($$update public.tienda_ajustes set activa = true$$) like '%tienda_activa_con_whatsapp%', 'no se abre sin WhatsApp');
+select qa.ok(qa.err($$update public.tienda_ajustes set activa = true, whatsapp = '911222333'$$) like '%tienda_activa_completa%', 'no se abre sin datos del vendedor');
+select qa.ok(qa.err($$update public.tienda_ajustes set ruc = '12345678901'$$) like '%ruc%', 'rechaza un RUC inválido');
+select qa.ok(qa.err($$update public.tienda_productos set fotos = array['javascript:alert(1)']$$) like '%fotos%', 'las fotos solo pueden ser https');
+select qa.ok(qa.err($$update public.tienda_productos set fotos = array['https://a.pe/1.jpg', 'https://a.pe/2.jpg']$$) is null, 'acepta varias fotos');
 
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a2","role":"authenticated"}', false);
@@ -50,7 +53,7 @@ update public.tienda_ajustes set whatsapp = '999999999';
 select qa.ok((select count(*) from public.tienda_productos) = 0, 'otro usuario no ve productos');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', false);
 select qa.ok((select whatsapp from public.tienda_ajustes) = '', 'otro usuario no cambia ajustes');
-update public.tienda_ajustes set whatsapp = '911222333', activa = true, envio_gratis_desde = 99;
+update public.tienda_ajustes set whatsapp = '911222333', razon_social = 'Prueba', ruc = '10123456789', direccion = 'Trujillo', correo = 'a@b.pe', activa = true, envio_gratis_desde = 99;
 update public.tienda_productos set estado = 'PUBLICADO', stock = 5 where slug = 'placa-nfc-negocios';
 reset role;
 
@@ -79,6 +82,26 @@ select qa.ok((select stock = 3 from public.tienda_productos where slug = 'placa-
 select qa.ok(qa.err($$update public.tienda_pedidos set estado = 'NUEVO' where id = '00000000-0000-0000-0000-00000000c002'$$) like 'Un pedido cancelado%', 'un cancelado no se reabre');
 reset role;
 
+set role anon;
+select set_config('request.jwt.claims', '{"role":"anon"}', false);
+select qa.ok(public.tienda_consultar_pedido('1001', '+51 987654321') @> '{"numero": 1001, "estado": "NUEVO", "total": 74}'
+  and public.tienda_consultar_pedido('1001', '987654321')::text !~ 'Ana|Surco|costo', 'seguimiento sin nombre, dirección ni costo');
+select qa.ok(public.tienda_consultar_pedido('1001', '900000000') is null, 'seguimiento exige el celular del pedido');
+create function pg_temp.recl(extra jsonb) returns jsonb language sql as $$ select '{"tipo":"RECLAMO","nombre":"Ana Pérez","documento":"12345678","domicilio":"Av. Sol 123","celular":"987654321","correo":"ana@b.pe","bien":"PRODUCTO","descripcion":"Placa","monto":"59","detalle":"Llegó rota y no abre el enlace","solicitud":"Cambio del producto"}'::jsonb || extra $$;
+select qa.ok(public.tienda_crear_reclamo('00000000-0000-0000-0000-00000000d001', pg_temp.recl('{}')) @> '{"numero": 1}'
+  and public.tienda_crear_reclamo('00000000-0000-0000-0000-00000000d001', pg_temp.recl('{}')) @> '{"numero": 1}', 'reclamo registrado una sola vez');
+select qa.ok(qa.err($$select public.tienda_crear_reclamo('00000000-0000-0000-0000-00000000d001', pg_temp.recl('{"documento":"87654321"}'))$$) = 'Hoja inválida.', 'otro documento no lee una hoja ajena');
+select qa.ok(qa.err($$select public.tienda_crear_reclamo(gen_random_uuid(), pg_temp.recl('{"correo":"x"}'))$$) like 'Revisa los datos%', 'rechaza un reclamo incompleto');
+select qa.ok(qa.err($$select * from public.tienda_reclamos$$) like '%permission denied%', 'anon no lee reclamos');
+reset role;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', false);
+select qa.ok(qa.err($$delete from public.tienda_reclamos$$) like '%permission denied%' and qa.err($$update public.tienda_reclamos set detalle = 'cambiado aqui'$$) like '%permission denied%', 'un reclamo no se borra ni se edita');
+update public.tienda_reclamos set respuesta = 'Te enviaremos una placa nueva.';
+select qa.ok((select respondido_at is not null from public.tienda_reclamos), 'se responde con fecha');
+select qa.ok(qa.err($$update public.tienda_reclamos set respuesta = 'Otra respuesta distinta'$$) like '%ya fue respondido%', 'la respuesta no se cambia');
+reset role;
+
 insert into public.tienda_pedidos (id, nombre, celular, zona, pago, direccion, items, subtotal, envio, total)
 select gen_random_uuid(), 'Ana', '987654321', 'LIMA', 'YAPE', 'Av. Sol 1', '[]', 1, 0, 1 from generate_series(1, 3);
 set role anon;
@@ -87,7 +110,7 @@ reset role;
 select set_config('request.jwt.claims', '', false);
 
 drop schema qa cascade;
-truncate public.tienda_pedidos;
+truncate public.tienda_pedidos, public.tienda_reclamos;
 delete from public.profiles where id = '00000000-0000-0000-0000-0000000000a1';
 delete from auth.users where id in ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a2');
 \echo 'tienda_33: todas las pruebas pasaron'
