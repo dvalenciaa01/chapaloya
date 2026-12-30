@@ -15,7 +15,7 @@
   const aviso = (t) => { $('aviso').textContent = t; clearTimeout(timer); timer = setTimeout(() => { $('aviso').textContent = ''; }, 5000); };
   const texto = (e) => {
     const m = String((e && e.message) || '');
-    if (/tienda_activa_completa/.test(m)) return 'Para abrir la tienda completa nombre o razón social, RUC, dirección, correo y WhatsApp.';
+    if (/tienda_activa_completa/.test(m)) return 'Para abrir la tienda completa nombre del vendedor, dirección, correo y WhatsApp.';
     if (/_ruc_check/.test(m)) return 'El RUC tiene 11 dígitos y empieza con 10, 15, 17 o 20.';
     if (/_correo_check/.test(m)) return 'Escribe un correo válido.';
     if (/duplicate key/.test(m)) return 'Ya hay un producto con un nombre muy parecido. Cambia el nombre.';
@@ -39,7 +39,7 @@
   // 15 días hábiles (lunes a viernes; no descuenta feriados)
   const vence = (iso) => { const d = new Date(iso); for (let n = 0; n < 15;) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) n++; } return d; };
   const dia = (d) => new Date(d).toLocaleDateString('es-PE', { timeZone: 'America/Lima' });
-  const faltan = () => [['razon_social', 'nombre o razón social'], ['ruc', 'RUC'], ['direccion', 'dirección'], ['correo', 'correo'], ['whatsapp', 'WhatsApp de ventas']].filter(([k]) => !aj[k]).map((x) => x[1]);
+  const faltan = () => [['razon_social', 'nombre del vendedor'], ['direccion', 'dirección'], ['correo', 'correo'], ['whatsapp', 'WhatsApp de ventas']].filter(([k]) => !aj[k]).map((x) => x[1]);
 
   const V = {
     resumen() {
@@ -95,9 +95,9 @@
         <label>Nombre de la tienda<input name="nombre" maxlength="40" value="${esc(aj.nombre)}" required></label>
         <label>Título de la portada<input name="titular" maxlength="80" value="${esc(aj.titular)}" required></label>
         <label>Texto de la portada<textarea name="bajada" maxlength="200" rows="2">${esc(aj.bajada)}</textarea></label>
-        <h3>Datos del vendedor</h3><p class="nota">Aparecen en la tienda. Sin ellos no se puede abrir.</p>
-        <label>Nombre o razón social (como figura en SUNAT)<input name="razon_social" maxlength="120" value="${esc(aj.razon_social)}"></label>
-        <div class="dos"><label>RUC<input name="ruc" inputmode="numeric" pattern="(10|15|17|20)[0-9]{9}" title="11 dígitos" value="${esc(aj.ruc)}"></label>
+        <h3>Datos del vendedor</h3><p class="nota">Aparecen en la tienda. Para abrirla necesitas nombre, dirección, correo y WhatsApp.</p>
+        <label>Nombre del vendedor o razón social<input name="razon_social" maxlength="120" value="${esc(aj.razon_social)}"></label>
+        <div class="dos"><label>RUC (opcional)<input name="ruc" inputmode="numeric" pattern="(10|15|17|20)[0-9]{9}" title="11 dígitos" value="${esc(aj.ruc)}"></label>
         <label>WhatsApp de ventas (9 dígitos)<input name="whatsapp" type="tel" inputmode="numeric" pattern="9[0-9]{8}" title="9 dígitos, empieza con 9" value="${esc(aj.whatsapp)}"></label></div>
         <label>Dirección<input name="direccion" maxlength="160" value="${esc(aj.direccion)}"></label>
         <div class="dos"><label>Correo de atención<input name="correo" type="email" maxlength="160" value="${esc(aj.correo)}"></label>

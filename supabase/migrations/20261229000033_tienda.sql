@@ -41,7 +41,7 @@ create table if not exists public.tienda_ajustes (
   correo             text not null default '' check (correo = '' or (char_length(correo) <= 160 and correo ~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$')),
   horario            text not null default '' check (char_length(horario) <= 80),
   -- No se vende sin que el cliente sepa a quién le compra y cómo reclamar
-  constraint tienda_activa_completa check (not activa or (whatsapp <> '' and razon_social <> '' and ruc <> '' and direccion <> '' and correo <> ''))
+  constraint tienda_activa_completa check (not activa or (whatsapp <> '' and razon_social <> '' and direccion <> '' and correo <> ''))
 );
 insert into public.tienda_ajustes (id) values (true) on conflict do nothing;
 

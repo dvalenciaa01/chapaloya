@@ -52,7 +52,7 @@
         <div class="oferta-t"><h2>${esc(h.nombre)}</h2><p>${esc(h.resumen)}</p>${quedan(h)}<div class="prod-b"><p class="precio">${soles(h.precio)}</p>${boton(h)}</div><button type="button" class="lnk" data-ver="${esc(h.slug)}">Ver detalle y garantía</button></div></article></div>`;
     $('confia').innerHTML = `<div><h2>Pagas al recibir en Trujillo</h2><p>No adelantas dinero: pagas cuando el pedido llega a tu puerta.</p></div>
       <div><h2>Si llega fallado, respondemos</h2><p>Cambio, reparación o devolución de tu dinero. <a href="tienda-ayuda.html#cambios">Ver condiciones</a></p></div>
-      <div><h2>Sabes a quién le compras</h2><p>${esc(T.razon_social)}, RUC ${esc(T.ruc)}. <a href="tienda-ayuda.html#seguridad">Cómo comprobarlo</a></p></div>`;
+      <div><h2>Sabes a quién le compras</h2><p>${esc(T.razon_social)}${T.ruc ? ', RUC ' + esc(T.ruc) : ''}. <a href="tienda-ayuda.html#contacto">Ver datos de contacto</a></p></div>`;
     $('grid').innerHTML = resto.map((p) => `<article class="prod"><button type="button" class="arte" data-ver="${esc(p.slug)}" aria-label="Ver detalle: ${esc(p.nombre)}">${imagen(p)}</button>
       <div class="prod-t"><h3>${esc(p.nombre)}</h3><p>${esc(p.resumen)}</p>${quedan(p)}<button type="button" class="lnk" data-ver="${esc(p.slug)}" aria-label="Ver detalle: ${esc(p.nombre)}">Ver detalle</button></div>
       <div class="prod-b"><p class="precio">${soles(p.precio)}</p>${boton(p)}</div></article>`).join('');
@@ -120,7 +120,7 @@
         <dl><div><dt>Productos</dt><dd>${soles(subtotal())}</dd></div><div><dt>Envío</dt><dd>${env ? soles(env) : 'Gratis'}</dd></div><div class="tot"><dt>Total</dt><dd>${soles(subtotal() + Number(env))}</dd></div></dl>
         <p class="error" role="alert" id="error">${esc(error)}</p>
         <button class="btn btn-sol" type="submit" id="enviar">Hacer pedido</button>
-        <p class="nota">Le compras a ${esc(T.razon_social)}, RUC ${esc(T.ruc)}. Usamos tus datos para entregar y atender este pedido. <a href="tienda-ayuda.html#privacidad" target="_blank">Cómo los cuidamos</a></p>
+        <p class="nota">Le compras a ${esc(T.razon_social)}${T.ruc ? ', RUC ' + esc(T.ruc) : ''}. Usamos tus datos para entregar y atender este pedido. <a href="tienda-ayuda.html#privacidad" target="_blank">Cómo los cuidamos</a></p>
       </form>`;
   }
 

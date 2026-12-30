@@ -42,7 +42,7 @@ select qa.ok(qa.err($$select * from public.tienda_productos$$) like '%permission
 select qa.ok(qa.err($$select * from public.tienda_pedidos$$) like '%permission denied%', 'anon no lee pedidos');
 reset role;
 
-select qa.ok(qa.err($$update public.tienda_ajustes set activa = true, whatsapp = '911222333'$$) like '%tienda_activa_completa%', 'no se abre sin datos del vendedor');
+select qa.ok(qa.err($$update public.tienda_ajustes set activa = true, whatsapp = '911222333'$$) like '%tienda_activa_completa%', 'no se abre sin datos de contacto');
 select qa.ok(qa.err($$update public.tienda_ajustes set ruc = '12345678901'$$) like '%ruc%', 'rechaza un RUC inválido');
 select qa.ok(qa.err($$update public.tienda_productos set fotos = array['javascript:alert(1)']$$) like '%fotos%', 'las fotos solo pueden ser https');
 select qa.ok(qa.err($$update public.tienda_productos set fotos = array['https://a.pe/1.jpg', 'https://a.pe/2.jpg']$$) is null, 'acepta varias fotos');
@@ -53,7 +53,7 @@ update public.tienda_ajustes set whatsapp = '999999999';
 select qa.ok((select count(*) from public.tienda_productos) = 0, 'otro usuario no ve productos');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', false);
 select qa.ok((select whatsapp from public.tienda_ajustes) = '', 'otro usuario no cambia ajustes');
-update public.tienda_ajustes set whatsapp = '911222333', razon_social = 'Prueba', ruc = '10123456789', direccion = 'Trujillo', correo = 'a@b.pe', activa = true, envio_gratis_desde = 99;
+update public.tienda_ajustes set whatsapp = '911222333', razon_social = 'Prueba', direccion = 'Trujillo', correo = 'a@b.pe', activa = true, envio_gratis_desde = 99;
 update public.tienda_productos set estado = 'PUBLICADO', stock = 5 where slug = 'placa-nfc-negocios';
 reset role;
 
