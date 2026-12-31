@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>David Valencia: portafolio</title>
+<meta name="claude:search" content="Portafolio personal de David Valencia, Ingeniería de Computación y Sistemas. Al bajar, la cámara recorre una placa madre en 3D hecha en Blender: quién es, sus proyectos, sus tecnologías, su forma de trabajar y contacto.">
+<meta name="description" content="Portafolio de David Valencia, Ingeniería de Computación y Sistemas: proyectos, tecnologías y forma de trabajar, sobre una placa madre en 3D.">
+<meta name="theme-color" content="#07503d">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<a class="saltar" href="#quien-soy">Saltar al contenido</a>
+
+<div class="escena" aria-hidden="true"><canvas id="placa"></canvas><div class="velo"></div></div>
+
+<header>
+  <a class="marca" href="#inicio">David Valencia</a>
+  <nav aria-label="Secciones">
+    <a href="#quien-soy">Quién soy</a>
+    <a href="#proyectos">Proyectos</a>
+    <a href="#tecnologias">Tecnologías</a>
+    <a href="#como-trabajo">Cómo trabajo</a>
+    <a href="#contacto">Contacto</a>
+  </nav>
+</header>
+
+<main>
+  <section id="inicio" data-parada="0">
+    <div class="texto">
+      <p class="rol">Ingeniería de Computación y Sistemas</p>
+      <h1>Conecto negocios, datos y personas en un solo sistema.</h1>
+      <div class="acciones"><a class="boton" href="#proyectos">Ver proyectos</a><a class="enlace" href="#quien-soy">Recorrer la placa</a></div>
+    </div>
+  </section>
+
+  <section id="quien-soy" data-parada="1">
+    <div class="texto">
+      <h2>Soy David. Veo cada negocio como un sistema.</h2>
+      <p>Estudié Ingeniería de Computación y Sistemas y desarrollo plataformas web completas: la pantalla que usa el cliente, la base de datos que guarda todo y los procesos que trabajan solos por detrás.</p>
+      <p>Mi proyecto principal es Reservalope, una plataforma de citas en línea para barberías, consultorios, veterinarias y otros negocios que atienden con reserva.</p>
+    </div>
+  </section>
+
+  <section id="proyectos" data-parada="2">
+    <div class="texto">
+      <p class="rol">Reservalope, módulo 1 de 4</p>
+      <h2>Reservas en línea con la marca de cada negocio</h2>
+      <p>Cada negocio tiene su propia web, con su logo, sus colores y las palabras de su rubro. El cliente elige servicio, profesional y hora, y solo ve horarios realmente libres.</p>
+      <button class="captura" type="button" data-grande="capturas/reservas.webp"><img src="capturas/reservas.webp" width="1440" height="900" alt="Página de reserva de un negocio de prueba, con formulario y resumen de la cita" loading="lazy"><span>Ampliar captura</span></button>
+    </div>
+  </section>
+
+  <section data-parada="3">
+    <div class="texto">
+      <p class="rol">Reservalope, módulo 2 de 4</p>
+      <h2>Un CRM para el día a día del equipo</h2>
+      <p>Agenda, atención sin cita, servicios, ventas, clientes y reportes en PDF o Excel. Cada persona ve solo lo que su rol le permite, y esa regla vive en la base de datos, no en la pantalla.</p>
+      <button class="captura" type="button" data-grande="capturas/crm.webp"><img src="capturas/crm.webp" width="1440" height="900" alt="CRM con el catálogo de servicios de un negocio de prueba" loading="lazy"><span>Ampliar captura</span></button>
+    </div>
+  </section>
+
+  <section data-parada="4">
+    <div class="texto">
+      <p class="rol">Reservalope, módulo 3 de 4</p>
+      <h2>Una consola para ver todos los negocios a la vez</h2>
+      <p>Compara ingresos y citas contra el periodo anterior, avisa cuando un negocio tiene problemas y administra planes y vencimientos. Los datos de la captura son de prueba.</p>
+      <button class="captura" type="button" data-grande="capturas/consola.webp"><img src="capturas/consola.webp" width="1440" height="900" alt="Consola global con ingresos, citas y clientes de prueba" loading="lazy"><span>Ampliar captura</span></button>
+    </div>
+  </section>
+
+  <section data-parada="5">
+    <div class="texto">
+      <p class="rol">Reservalope, módulo 4 de 4</p>
+      <h2>Un bot que atiende las citas por WhatsApp</h2>
+      <p>Envía confirmaciones y recordatorios, y entiende las respuestas del cliente sin que nadie esté mirando el celular.</p>
+      <dl class="chat">
+        <div><dt>CONFIRMAR</dt><dd>La cita queda confirmada en el CRM.</dd></div>
+        <div><dt>REPROGRAMAR</dt><dd>Recibe el enlace para elegir otra hora.</dd></div>
+        <div><dt>AVISAME</dt><dd>Entra a la lista de espera de ese día.</dd></div>
+      </dl>
+      <div class="acciones"><a class="boton" href="https://github.com/dvalenciaa01/chapaloya">Ver el código en GitHub</a></div>
+    </div>
+  </section>
+
+  <section id="tecnologias" data-parada="6">
+    <div class="texto">
+      <h2>Las piezas con las que armo</h2>
+      <dl class="piezas">
+        <div><dt>Pantalla</dt><dd>HTML, CSS y JavaScript, sin depender de frameworks</dd></div>
+        <div><dt>Datos</dt><dd>PostgreSQL y SQL, con permisos por fila</dd></div>
+        <div><dt>Servicios</dt><dd>Supabase para cuentas, archivos y tiempo real</dd></div>
+        <div><dt>Servidor</dt><dd>Node.js para los procesos automáticos</dd></div>
+        <div><dt>Publicación</dt><dd>Git, GitHub y Cloudflare Pages</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="como-trabajo" class="larga" data-parada="7" data-hasta="8">
+    <div class="texto">
+      <h2>Cómo paso de una idea a algo que funciona</h2>
+      <ol class="pasos">
+        <li><b>Entender.</b> Cómo trabaja hoy el negocio y qué le quita tiempo.</li>
+        <li><b>Diseñar.</b> Los datos y las pantallas, antes del código.</li>
+        <li><b>Construir.</b> Por partes pequeñas que ya se pueden usar.</li>
+        <li><b>Probar.</b> Las reglas, los permisos y los casos raros.</li>
+        <li><b>Publicar.</b> Y seguir mejorando con lo que pasa de verdad.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="contacto" data-parada="9">
+    <div class="texto">
+      <h2>¿Conectamos?</h2>
+      <p>Si buscas a alguien que entienda el problema y también lo construya, conversemos.</p>
+      <div class="acciones"><a class="boton" href="https://github.com/dvalenciaa01">Escríbeme por GitHub</a></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="visor" aria-label="Captura ampliada"><button type="button" id="cerrar">Cerrar</button><img alt=""></dialog>
+<script src="ruta.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
