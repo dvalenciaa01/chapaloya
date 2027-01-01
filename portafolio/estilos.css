@@ -3,8 +3,8 @@
 :root{--fondo:#2540ff;--tinta:#fff;--noche:#17131f;--sol:#ffd02e;transition:--fondo .9s ease}
 /* Cada sección tiñe el mundo; app.js cambia data-zona */
 :root[data-zona="1"]{--fondo:#0a7350}
-:root[data-zona="6"]{--fondo:#4a25b8}
-:root[data-zona="8"]{--fondo:#ff7a50;--tinta:#17131f;--sol:#17131f}
+:root[data-zona="7"]{--fondo:#4a25b8}
+:root[data-zona="9"]{--fondo:#ff7a50;--tinta:#17131f;--sol:#17131f}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;background:var(--fondo)}
 body{margin:0;color:var(--tinta);font:clamp(18px,1.2vw,24px)/1.55 Grotesk,system-ui,sans-serif;overflow-x:clip;transition:color .5s}

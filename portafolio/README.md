@@ -13,7 +13,7 @@ No abre con doble clic, porque el navegador bloquea los módulos sin servidor.
 | `estilos.css` | Colores por sección (`data-zona`), tipografía y versión celular |
 | `app.js` | Scroll, cámara, estaciones, cables y clics |
 | `editor.js` | La ventana de código y la figura que arma en cada sección |
-| `blender/modelos.py` | Las 13 estaciones modeladas en Blender; genera `modelos.js` |
+| `blender/modelos.py` | Las 14 estaciones modeladas en Blender; genera `modelos.js` |
 | `capturas/` | Pantallas de Reservalope con datos de prueba |
 | `lib/` | Three.js (licencia MIT, incluida) |
 

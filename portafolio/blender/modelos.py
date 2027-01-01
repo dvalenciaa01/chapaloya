@@ -100,6 +100,9 @@ def bot():
     box((1.08,.36,.72),(0,0,.62),W_,.2);prisma([(-.34,.32),(-.02,.32),(-.36,.02)],.2,(0,0,0),W_,.03)
     for x in(-.25,0,.25):cyl(.075,.08,(x,-.18,.62),K,.02,F)
     cyl(.03,.2,(0,0,1.05),K,.01);esfera(.075,(0,0,1.18),Y);return G
+def aula():
+    cyl(.3,.34,(0,0,.5),K,.06);prisma([(-.66,0),(0,.3),(.66,0),(0,-.3)],.1,(0,0,.74),K,.03,(-math.pi/2+.35,0,0))
+    cyl(.06,.05,(0,-.02,.81),Y,.01);cyl(.022,.42,(.5,-.1,.53),Y,0);cyl(.07,.16,(.5,-.1,.28),Y,.02);return R
 def tecno():
     cyl(.34,.26,(0,0,.56),W_,.05,F)
     for i in range(8):
@@ -130,7 +133,7 @@ def publicar():
     bpy.ops.mesh.primitive_cone_add(vertices=20,radius1=.12,radius2=.02,depth=.22,location=(0,0,.13),rotation=(math.pi,0,0));bpy.context.object.data.materials.append(Y);return G
 def contacto():
     box((1.14,.2,.78),(0,0,.5),W_,.07);prisma([(-.53,.86),(.53,.86),(0,.42)],.08,(0,-.1,0),C,.03);cyl(.12,.06,(0,-.16,.5),O,.02,F);return Y
-E_=[codigo,perfil,reservas,crm,consola,bot,tecno,entender,disenar,construir,probar,publicar,contacto]
+E_=[codigo,perfil,reservas,crm,consola,bot,aula,tecno,entender,disenar,construir,probar,publicar,contacto]
 def unir(obs,nombre,padre):
     """Une las piezas del mismo material: menos objetos que dibujar en la web."""
     grupos={}
