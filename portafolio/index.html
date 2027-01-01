@@ -4,15 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>David Valencia: portafolio</title>
-<meta name="claude:search" content="Portafolio personal de David Valencia, Ingeniería de Computación y Sistemas. Al bajar, la cámara recorre una placa madre en 3D hecha en Blender: quién es, sus proyectos, sus tecnologías, su forma de trabajar y contacto.">
-<meta name="description" content="Portafolio de David Valencia, Ingeniería de Computación y Sistemas: proyectos, tecnologías y forma de trabajar, sobre una placa madre en 3D.">
-<meta name="theme-color" content="#07503d">
+<meta name="claude:search" content="Portafolio personal de David Valencia, Ingeniería de Computación y Sistemas. Al bajar, el código se escribe solo y arma cada sección dentro de un flujo automático en 3D: quién es, sus proyectos, sus tecnologías, su forma de trabajar y contacto.">
+<meta name="description" content="Portafolio de David Valencia, Ingeniería de Computación y Sistemas: proyectos, tecnologías y forma de trabajar.">
+<meta name="theme-color" content="#2540ff">
 <link rel="stylesheet" href="estilos.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 </head>
 <body>
 <a class="saltar" href="#quien-soy">Saltar al contenido</a>
 
-<div class="escena" aria-hidden="true"><canvas id="placa"></canvas><div class="velo"></div></div>
+<div class="escena" aria-hidden="true"><canvas id="lienzo"></canvas><div class="velo"></div></div>
 
 <header>
   <a class="marca" href="#inicio">David Valencia</a>
@@ -29,8 +30,9 @@
   <section id="inicio" data-parada="0">
     <div class="texto">
       <p class="rol">Ingeniería de Computación y Sistemas</p>
-      <h1>Conecto negocios, datos y personas en un solo sistema.</h1>
-      <div class="acciones"><a class="boton" href="#proyectos">Ver proyectos</a><a class="enlace" href="#quien-soy">Recorrer la placa</a></div>
+      <h1>Escribo el código.<br>El sistema hace el resto.</h1>
+      <p>Soy David Valencia. Desarrollo plataformas web y automatizo los procesos que hay detrás.</p>
+      <div class="acciones"><a class="boton" href="#proyectos">Ver proyectos</a><a class="enlace" href="#quien-soy">Quién soy</a></div>
     </div>
   </section>
 
@@ -47,7 +49,7 @@
       <p class="rol">Reservalope, módulo 1 de 4</p>
       <h2>Reservas en línea con la marca de cada negocio</h2>
       <p>Cada negocio tiene su propia web, con su logo, sus colores y las palabras de su rubro. El cliente elige servicio, profesional y hora, y solo ve horarios realmente libres.</p>
-      <button class="captura" type="button" data-grande="capturas/reservas.webp"><img src="capturas/reservas.webp" width="1440" height="900" alt="Página de reserva de un negocio de prueba, con formulario y resumen de la cita" loading="lazy"><span>Ampliar captura</span></button>
+      <div class="acciones"><button class="boton" type="button" data-grande="capturas/reservas.webp" data-alt="Página de reserva de un negocio de prueba, con formulario y resumen de la cita">Ver captura real</button></div>
     </div>
   </section>
 
@@ -56,7 +58,7 @@
       <p class="rol">Reservalope, módulo 2 de 4</p>
       <h2>Un CRM para el día a día del equipo</h2>
       <p>Agenda, atención sin cita, servicios, ventas, clientes y reportes en PDF o Excel. Cada persona ve solo lo que su rol le permite, y esa regla vive en la base de datos, no en la pantalla.</p>
-      <button class="captura" type="button" data-grande="capturas/crm.webp"><img src="capturas/crm.webp" width="1440" height="900" alt="CRM con el catálogo de servicios de un negocio de prueba" loading="lazy"><span>Ampliar captura</span></button>
+      <div class="acciones"><button class="boton" type="button" data-grande="capturas/crm.webp" data-alt="CRM con el catálogo de servicios de un negocio de prueba">Ver captura real</button></div>
     </div>
   </section>
 
@@ -65,7 +67,7 @@
       <p class="rol">Reservalope, módulo 3 de 4</p>
       <h2>Una consola para ver todos los negocios a la vez</h2>
       <p>Compara ingresos y citas contra el periodo anterior, avisa cuando un negocio tiene problemas y administra planes y vencimientos. Los datos de la captura son de prueba.</p>
-      <button class="captura" type="button" data-grande="capturas/consola.webp"><img src="capturas/consola.webp" width="1440" height="900" alt="Consola global con ingresos, citas y clientes de prueba" loading="lazy"><span>Ampliar captura</span></button>
+      <div class="acciones"><button class="boton" type="button" data-grande="capturas/consola.webp" data-alt="Consola global con ingresos, citas y clientes de prueba">Ver captura real</button></div>
     </div>
   </section>
 
@@ -96,7 +98,7 @@
     </div>
   </section>
 
-  <section id="como-trabajo" class="larga" data-parada="7" data-hasta="8">
+  <section id="como-trabajo" data-parada="7">
     <div class="texto">
       <h2>Cómo paso de una idea a algo que funciona</h2>
       <ol class="pasos">
@@ -109,7 +111,7 @@
     </div>
   </section>
 
-  <section id="contacto" data-parada="9">
+  <section id="contacto" data-parada="8">
     <div class="texto">
       <h2>¿Conectamos?</h2>
       <p>Si buscas a alguien que entienda el problema y también lo construya, conversemos.</p>
@@ -119,7 +121,6 @@
 </main>
 
 <dialog id="visor" aria-label="Captura ampliada"><button type="button" id="cerrar">Cerrar</button><img alt=""></dialog>
-<script src="ruta.js"></script>
-<script src="app.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

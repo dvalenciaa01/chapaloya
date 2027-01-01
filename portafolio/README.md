@@ -1,25 +1,20 @@
 # Portafolio de David Valencia
 
-Página estática: `index.html`, `estilos.css` y `app.js`, sin frameworks ni compilación. Al bajar, la cámara recorre una placa madre en 3D y cada zona es una sección.
+Página en 3D en tiempo real: el código se escribe, arma cada sección y un flujo automático conecta todo.
+No necesita compilarse. Para verla en tu equipo:
 
-## Cambiar textos y proyectos
+    python -m http.server 8000      (dentro de esta carpeta; luego abre http://localhost:8000)
 
-- Todo el texto está en `index.html`. Cada `<section>` es una zona de la placa; `data-parada` indica cuál.
-- Las capturas están en `capturas/`.
-- Los nombres escritos sobre la placa (memorias, chips, pasos) son parte del render: se cambian en `blender/placa.py` y hay que volver a renderizar. Las instrucciones están al inicio de ese archivo.
+No abre con doble clic, porque el navegador bloquea los módulos sin servidor.
 
-## Verla en tu computadora
+| Archivo | Qué contiene |
+|---|---|
+| `index.html` | Los textos de cada sección |
+| `estilos.css` | Colores por sección (`data-zona`), tipografía y versión celular |
+| `app.js` | Scroll, cámara, estaciones, cables y clics |
+| `editor.js` | La ventana de código y la figura que arma en cada sección |
+| `blender/modelos.py` | Las 13 estaciones modeladas en Blender; genera `modelos.js` |
+| `capturas/` | Pantallas de Reservalope con datos de prueba |
+| `lib/` | Three.js (licencia MIT, incluida) |
 
-Abre `index.html` con doble clic, o desde esta carpeta: `python -m http.server 8000`.
-
-## Publicarla
-
-Es una carpeta independiente: se puede copiar a su propio repositorio y activar GitHub Pages (Settings → Pages → rama `main`, carpeta `/ (root)`), o subirla a Cloudflare Pages sin comando de build. La carpeta `blender/` no hace falta en el sitio publicado.
-
-## Cómo está hecha
-
-- `cuadros/`: 201 imágenes del recorrido, renderizadas con Cycles.
-- `ruta.js`: pistas en 3D, cámara de cada cuadro y qué puntos quedan tapados. Con eso `app.js` dibuja en vivo los pulsos de luz sobre las pistas.
-- Con "reducir movimiento" activado en el sistema, la página muestra una imagen fija por sección.
-
-Letras: Chakra Petch, IBM Plex Sans y Big Shoulders Display (SIL Open Font License 1.1).
+Si el equipo va justo, la página baja primero la nitidez y luego las sombras. Respeta la opción de reducir movimiento del sistema.
