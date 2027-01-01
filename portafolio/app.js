@@ -114,12 +114,19 @@
   }
 
   /* ---- Bucle ---- */
-  let actual = 0, sucio = true, ultimo = -1, antes = 0;
+  let actual = 0, sucio = true, ultimo = -1, antes = 0, seccion = null;
   function interfaz(f) {
     const y = scrollY + innerHeight * .5;
     let id = '';
     for (let i = 0; i < secciones.length; i++) if (tramos[i].y <= y && secciones[i].id) id = secciones[i].id;
-    for (const a of enlaces) a.hash === '#' + id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+    if (id !== seccion) {
+      seccion = id;
+      for (const a of enlaces) {
+        const es = a.hash === '#' + id;
+        es ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+        if (es) a.parentElement.scrollLeft = a.offsetLeft - a.parentElement.clientWidth / 2 + a.offsetWidth / 2;
+      }
+    }
     const ini = R.stops[7];
     pasos.forEach((p, i) => p.classList.toggle('listo', f >= ini + i * 4 + 1));
   }

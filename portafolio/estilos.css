@@ -58,10 +58,10 @@ dialog button{display:block;margin:0 0 12px auto;background:var(--lima);color:va
 @media(max-width:1000px) and (min-aspect-ratio:1/1){body{font-size:16px}.texto{width:46vw}}
 @media(max-aspect-ratio:1/1){
   body{font-size:17px}
-  .velo{background:linear-gradient(rgb(4 54 41/0) 30svh,rgb(4 54 41/.95) 50svh)}
-  .texto,#inicio .texto{width:auto;max-width:640px;margin-inline:20px;justify-content:flex-end;padding:min(74vw,46svh) 0 28px;gap:14px}
+  .velo{background:linear-gradient(rgb(4 54 41/0) 27svh,rgb(4 54 41/.95) 44svh)}
+  .texto,#inicio .texto{width:auto;max-width:640px;margin-inline:clamp(20px,4.5vw,64px);justify-content:flex-end;padding:min(74vw,46svh) 0 28px;gap:14px}
   .captura{width:min(56vw,300px)}.captura span{padding-top:10px}
-  dl div,dl.chat div{grid-template-columns:104px 1fr;gap:10px;padding:8px 0}
+  dl div,dl.chat div{grid-template-columns:104px 1fr;gap:10px;padding:6px 0;line-height:1.4}
   dl.chat div{grid-template-columns:132px 1fr}
   .pasos{gap:6px}.piezas{max-width:none}
 }
@@ -69,5 +69,12 @@ dialog button{display:block;margin:0 0 12px auto;background:var(--lima);color:va
   header{flex-direction:column;align-items:stretch;gap:0;padding:6px 20px 10px;background:linear-gradient(rgb(4 54 41/.96) 70%,rgb(4 54 41/0))}
   header .marca{padding:10px 0}
   nav{gap:22px;margin-inline:-20px;padding-inline:20px}nav a{padding:12px 0;font-size:16px}
+}
+@media(max-aspect-ratio:1/1) and (max-height:740px){
+  body{font-size:15px}
+  h2{font-size:26px}
+  section:not(#inicio) .rol{display:none}
+  .velo{background:linear-gradient(rgb(4 54 41/0) 20svh,rgb(4 54 41/.96) 36svh)}
+  .captura{width:170px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pasos li,.pasos li::before{transition:none}}
